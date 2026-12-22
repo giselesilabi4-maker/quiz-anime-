@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Animés</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #12151c;
+      color: #f4f6fb;
+    }
+    .carte {
+      max-width: 480px;
+      margin: 0 auto;
+      background: #1d2230;
+      padding: 20px;
+      border-radius: 14px;
+    }
+    button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 12px;
+      border: 0;
+      border-radius: 10px;
+      font-size: 16px;
+      background: #2c354d;
+      color: #fff;
+    }
+    .feedback { margin-top: 12px; min-height: 24px; font-weight: 600; }
+    .suivant { background: #3b82f6; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="carte">
+    <p id="progression">Question 1</p>
+    <h2 id="question">Chargement...</h2>
+    <div id="choix"></div>
+    <p class="feedback" id="feedback"></p>
+    <button class="suivant" id="suivant" style="display:none;">Suivant</button>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "Quel est le nom du pirate qui veut devenir le Roi des Pirates ?",
+        options: ["Zoro", "Luffy", "Sanji"],
+        reponse: 1,
+        explication: "C'est Monkey D. Luffy !"
+      },
+      {
+        q: "Quel est le rêve de Naruto Uzumaki ?",
+        options: ["Devenir Hokage", "Être le plus riche", "Quitter Konoha"],
+        reponse: 0,
+        explication: "Il veut devenir Hokage pour être reconnu par le village."
+      },
+      {
+        q: "Comment s'appelle la sœur de Tanjiro dans Demon Slayer ?",
+        options: ["Shinobu", "Mitsuri", "Nezuko"],
+        reponse: 2,
+        explication: "Il s'agit de Nezuko Kamado."
+      },
+      {
+        q: "Quelle est la technique ultime de Satoru Gojo dans Jujutsu Kaisen ?",
+        options: ["Le Rayon de la mort", "Le Bleu / Le Rouge / Le Violet", "L'Extension du domaine"],
+        reponse: 1,
+        explication: "Il utilise l'Infini à travers ces différentes formes."
+      },
+      {
+        q: "Quelle est la transformation emblématique de Goku face à Freezer ?",
+        options: ["Super Saiyan", "Kaioken", "Ultra Instinct"],
+        reponse: 0,
+        explication: "C'est sa première transformation en Super Saiyan sur Namek."
+      },
+      {
+        q: "Dans JoJo's Bizarre Adventure, quel pouvoir est introduit dans la partie 3 ?",
+        options: ["Les Stands", "L'Onde", "Les Vestiges"],
+        reponse: 0,
+        explication: "Les Stands font leur apparition dès Stardust Crusaders."
+      },
+      {
+        q: "Quel sabreur utilise le style à trois sabres dans One Piece ?",
+        options: ["Brook", "Roronoa Zoro", "Mihawk"],
+        reponse: 1,
+        explication: "Zoro est le bretteur au style Santoryu."
+      },
+      {
+        q: "Qui habite dans le corps de Yuji Itadori ?",
+        options: ["Geto", "Sukuna", "Mahito"],
+        reponse: 1,
+        explication: "Ryomen Sukuna partage son corps."
+      },
+      {
+        q: "Quel est le clan d'origine de Sasuke ?",
+        options: ["Uchiha", "Senju", "Hyuga"],
+        reponse: 0,
+        explication: "Il est le survivant du clan Uchiha."
+      },
+      {
+        q: "Quelle planète d'origine Vegeta et Goku ont-ils en commun ?",
+        options: ["Namek", "Végéta", "Terre"],
+        reponse: 1,
+        explication: "Tous deux sont des guerriers de la planète Vegeta."
+      }
+    ];
+
+    let index = 0;
+    let score = 0;
+
+    const elProg = document.getElementById("progression");
+    const elQ = document.getElementById("question");
+    const elChoix = document.getElementById("choix");
+    const elFb = document.getElementById("feedback");
+    const btnSuivant = document.getElementById("suivant");
+
+    function afficherQuestion() {
+      const item = questions[index];
+      elProg.textContent = `Question ${index + 1} / ${questions.length} · Score : ${score}`;
+      elQ.textContent = item.q;
+      elChoix.innerHTML = "";
+      elFb.textContent = "";
+      btnSuivant.style.display = "none";
+
+      item.options.forEach((texte, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = texte;
+        btn.onclick = () => verifier(i);
+        elChoix.appendChild(btn);
+      });
+    }
+
+    function verifier(i) {
+      const item = questions[index];
+      const boutons = elChoix.querySelectorAll("button");
+      boutons.forEach((b) => (b.disabled = true));
+
+      if (i === item.reponse) {
+        score++;
+        elFb.textContent = `Bien joué ! ${item.explication}`;
+      } else {
+        elFb.textContent = `Pas tout à fait. ${item.explication}`;
+      }
+      btnSuivant.style.display = "block";
+    }
+
+    btnSuivant.onclick = () => {
+      index++;
+      if (index < questions.length) {
+        afficherQuestion();
+      } else {
+        elProg.textContent = "Terminé";
+        elQ.textContent = `Score final : ${score} / ${questions.length}`;
+        elChoix.innerHTML = "";
+        elFb.textContent = "Tu as terminé le quiz sur les animés !";
+        btnSuivant.textContent = "Recommencer";
+        btnSuivant.style.display = "block";
+        btnSuivant.onclick = () => {
+          index = 0;
+          score = 0;
+          btnSuivant.textContent = "Suivant";
+          btnSuivant.onclick = avancer;
+          afficherQuestion();
+        };
+      }
+    };
+
+    function avancer() {
+      btnSuivant.click();
+    }
+
+    afficherQuestion();
+  </script>
+</body>
+</html>
